@@ -106,14 +106,27 @@ namespace TShockPluginManager
 			// this is a convenient approximation of what dependencies will be included with TShock.Server
 			// and really only needs to be updated if new third-party dependencies are added
 
-			var knownBundles = new[] {
-				new PackageIdentity("GetText.NET", NuGetVersion.Parse("1.6.6")),
-				new PackageIdentity("OTAPI.Upcoming", NuGetVersion.Parse("3.3.6")),
-				new PackageIdentity("TSAPI", NuGetVersion.Parse("5.0.0-beta")),
-				new PackageIdentity("TShock", NuGetVersion.Parse("5.0.0-beta")),
+			var knownBundles = new[]
+			{
+				new PackageIdentity("GetText.NET", GetBundledPackageVersion("GetText", "8.0.5")),
+				new PackageIdentity("OTAPI.Upcoming", GetBundledPackageVersion("OTAPI", "3.3.7")),
+				new PackageIdentity("TSAPI", GetBundledPackageVersion("TerrariaServerAPI", "5.0.0-beta")),
+				new PackageIdentity("TShock", GetBundledPackageVersion("TShockAPI", "5.0.0-beta")),
 			};
 
 			return await GetAllDependenciesFor(knownBundles);
+		}
+
+		private static NuGetVersion GetBundledPackageVersion(string assemblyName, string fallbackVersion)
+		{
+			var matchingAssembly = AppDomain.CurrentDomain
+				.GetAssemblies()
+				.FirstOrDefault(x => string.Equals(x.GetName().Name, assemblyName, StringComparison.OrdinalIgnoreCase));
+
+			if (matchingAssembly?.GetName().Version is Version detectedVersion)
+				return NuGetVersion.Parse(detectedVersion.ToString());
+
+			return NuGetVersion.Parse(fallbackVersion);
 		}
 
 		/// <returns>all the dependencies for the provided package identities</returns>
